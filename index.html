@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Tiempo y Días</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+        h2 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .section {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .data-row strong {
+            color: #2c3e50;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #27ae60;
+        }
+        .divider {
+            border-top: 2px solid #bdc3c7;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Datos Actuales (Venezuela)</h2>
+    
+    <div class="section" id="time-section">
+        <div class="data-row"><span>Día:</span> <strong id="dia">--</strong></div>
+        <div class="data-row"><span>Mes:</span> <strong id="mes">--</strong></div>
+        <div class="data-row"><span>Año:</span> <strong id="ano">--</strong></div>
+        <div class="divider"></div>
+        <div class="data-row"><span>Hora:</span> <strong id="hora">--</strong></div>
+        <div class="data-row"><span>Minutos:</span> <strong id="minutos">--</strong></div>
+        <div class="data-row"><span>AM/PM:</span> <strong id="ampm">--</strong></div>
+        <div class="data-row"><span>Fecha Completa:</span> <strong id="fecha-completa">--</strong></div>
+    </div>
+
+    <h2>Cálculo de Días</h2>
+
+    <div class="section">
+        <div class="data-row"><strong>Desde el 1 de Enero de 2026:</strong></div>
+        <div class="data-row"><span>Días transcurridos:</span> <strong id="dias-2026">--</strong></div>
+        <div class="data-row"><span>Multiplicado x 10:</span> <strong class="highlight" id="dias-2026-x10">--</strong></div>
+        
+        <div class="divider"></div>
+
+        <div class="data-row"><strong>Desde el 7 de Noviembre de 2025:</strong></div>
+        <div class="data-row"><span>Días transcurridos:</span> <strong id="dias-2025">--</strong></div>
+        <div class="data-row"><span>Multiplicado x 10:</span> <strong class="highlight" id="dias-2025-x10">--</strong></div>
+    </div>
+</div>
+
+<script>
+    function actualizarDatos() {
+        // Obtener la fecha actual
+        const ahora = new Date();
+
+        // Opciones para asegurar el formato en español y la zona horaria de Venezuela
+        const opcionesZona = { timeZone: 'America/Caracas' };
+        
+        // Formateadores específicos
+        const formadorDiaSemana = new Intl.DateTimeFormat('es-VE', { weekday: 'long', ...opcionesZona });
+        const formadorDia = new Intl.DateTimeFormat('es-VE', { day: 'numeric', ...opcionesZona });
+        const formadorMes = new Intl.DateTimeFormat('es-VE', { month: 'long', ...opcionesZona });
+        const formadorAno = new Intl.DateTimeFormat('es-VE', { year: 'numeric', ...opcionesZona });
+        const formadorHoraMinutos = new Intl.DateTimeFormat('es-VE', { hour: 'numeric', minute: '2-digit', hour12: true, ...opcionesZona });
+
+        // Capitalizar la primera letra del día y el mes
+        const capitalizar = (str) => str.charAt(0).toUpperCase() + str.slice(1);
+
+        const diaSemana = capitalizar(formadorDiaSemana.format(ahora));
+        const diaNumero = formadorDia.format(ahora);
+        const mesStr = capitalizar(formadorMes.format(ahora));
+        const anoStr = formadorAno.format(ahora);
+        
+        // Separar hora, minutos y am/pm
+        const horaCompletaStr = formadorHoraMinutos.format(ahora); // Ejemplo: "11:53 a. m."
+        const partesHora = horaCompletaStr.match(/(\d+):(\d+)\s*(a\.?\s*m\.?|p\.?\s*m\.?)/i);
+        
+        let hora = "--", minutos = "--", ampm = "--";
+        if (partesHora) {
+            hora = partesHora[1];
+            minutos = partesHora[2];
+            ampm = partesHora[3].toUpperCase().replace(/\./g, '').replace(/\s/g, ''); // Limpiar a AM o PM
+        }
+
+        // Mostrar datos de tiempo en el HTML
+        document.getElementById('dia').innerText = diaSemana + " " + diaNumero;
+        document.getElementById('mes').innerText = mesStr;
+        document.getElementById('ano').innerText = anoStr;
+        document.getElementById('hora').innerText = hora;
+        document.getElementById('minutos').innerText = minutos;
+        document.getElementById('ampm').innerText = ampm;
+        document.getElementById('fecha-completa').innerText = `${diaNumero} de ${mesStr} de ${anoStr}`;
+
+        // Fechas objetivo (medianoche en UTC-4 para mayor precisión)
+        const fecha2026 = new Date('2026-01-01T00:00:00-04:00');
+        const fecha2025 = new Date('2025-11-07T00:00:00-04:00');
+
+        // Cálculo de diferencias en milisegundos y conversión a días
+        const unDiaEnMilisegundos = 1000 * 60 * 60 * 24;
+        
+        // Usamos Math.floor para obtener los días completos transcurridos
+        const diasDesde2026 = Math.floor((ahora - fecha2026) / unDiaEnMilisegundos);
+        const diasDesde2025 = Math.floor((ahora - fecha2025) / unDiaEnMilisegundos);
+
+        // Mostrar cálculos en el HTML
+        document.getElementById('dias-2026').innerText = diasDesde2026;
+        document.getElementById('dias-2026-x10').innerText = diasDesde2026 * 10;
+
+        document.getElementById('dias-2025').innerText = diasDesde2025;
+        document.getElementById('dias-2025-x10').innerText = diasDesde2025 * 10;
+    }
+
+    // Ejecutar al cargar la página
+    actualizarDatos();
+
+    // Actualizar cada minuto para mantener la hora exacta en pantalla
+    setInterval(actualizarDatos, 60000);
+</script>
+
+</body>
+</html>
